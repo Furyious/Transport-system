@@ -112,3 +112,63 @@
 @media(max-width:1050px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.admin-layout{grid-template-columns:1fr}.admin-nav{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.admin-nav button{justify-content:center;padding:10px 5px;font-size:8px;gap:5px}.admin-nav button svg{width:14px}.admin-main{padding:14px}.admin-form-grid{grid-template-columns:1fr}}
 @media(max-width:480px){.admin-heading{align-items:flex-start}.admin-refresh{font-size:0;padding:10px}.admin-refresh svg{width:16px}.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.admin-stat{padding:11px 8px;gap:7px}.admin-stat-icon{width:29px;height:29px}.admin-stat strong{font-size:15px}.admin-nav{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-nav button{flex-direction:column;gap:4px;min-height:54px}.admin-section-top{align-items:flex-start;flex-direction:column}.admin-search{max-width:none}}
+
+
+/* Dedicated verified-driver workspace */
+.driver-workspace{max-width:1160px;margin:0 auto;padding:5px 0 24px;color:#203d30}
+.driver-workspace-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:6px 0 22px}
+.driver-workspace-head h1,.driver-onboarding h1{font:800 clamp(26px,3vw,36px) Manrope,sans-serif;letter-spacing:-1.2px;color:#17392c;margin:7px 0}
+.driver-workspace-head h1 span,.driver-onboarding h1 span{color:#91bd4e}
+.driver-workspace-head p,.driver-onboarding>p{font-size:12px;color:#87948b;margin:0;line-height:1.65}
+.driver-workspace-layout{display:grid;grid-template-columns:205px minmax(0,1fr);gap:16px;align-items:start}
+.driver-workspace-nav{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid #e5ece3;border-radius:13px;padding:9px;position:sticky;top:82px}
+.driver-workspace-nav>button{display:flex;align-items:center;gap:10px;border:0;background:transparent;border-radius:8px;padding:12px 10px;text-align:left;color:#748278;font-size:10px;font-weight:750}
+.driver-workspace-nav>button.active{background:#edf5e6;color:#3f6935}
+.driver-workspace-nav>button b{margin-left:auto;background:#dceec9;color:#527b39;border-radius:20px;padding:3px 7px;font-size:9px}
+.driver-nav-note{display:flex;align-items:center;gap:8px;margin-top:10px;padding:12px 8px;border-top:1px solid #edf1ea;color:#78934f;font-size:9px;line-height:1.5}
+.driver-workspace-main{min-width:0;display:flex;flex-direction:column;gap:15px}
+.driver-greeting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:19px;background:#fff;border:1px solid #e5ece3;border-radius:13px}
+.driver-greeting h2{font:800 19px Manrope,sans-serif;color:#244333;margin:6px 0}
+.driver-greeting p,.driver-panel-head p,.driver-page-title p{font-size:10px;color:#89968d;margin:0;line-height:1.6}
+.driver-greeting .primary-btn{white-space:nowrap}
+.driver-metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.driver-metric{display:flex;flex-direction:column;gap:7px;padding:15px;background:#fff;border:1px solid #e5ece3;border-radius:11px}
+.driver-metric>span{width:33px;height:33px;border-radius:9px;background:#eff5e8;color:#648c42;display:grid;place-items:center}
+.driver-metric small{font-size:9px;color:#87948b}
+.driver-metric strong{font:800 23px Manrope,sans-serif;color:#244333}
+.driver-metric em{font-style:normal;font-size:8px;color:#a0aaa2}
+.driver-panel{background:#fff;border:1px solid #e5ece3;border-radius:13px;padding:17px}
+.driver-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.driver-panel-head h3{font:800 13px Manrope,sans-serif;color:#294535;margin:0 0 4px}
+.driver-quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.driver-quick-grid button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;border:1px solid #edf0e9;border-radius:10px;background:#fbfcfa;padding:13px;color:#31503c}
+.driver-quick-grid button>span{width:34px;height:34px;border-radius:9px;background:#edf5e6;color:#638b3e;display:grid;place-items:center}
+.driver-quick-grid button strong{font-size:9px}
+.driver-quick-grid button small{font-size:8px;color:#8d9a90;line-height:1.5}
+.driver-quick-grid button>svg{position:absolute;right:11px;top:18px;color:#9aac8e}
+.driver-list-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #eff2ed}
+.driver-list-row>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.driver-list-row strong{font-size:10px;color:#2e4939}
+.driver-list-row small{font-size:8px;color:#98a49b}
+.driver-list-row>b{font-size:10px;color:#34543c;white-space:nowrap}
+.driver-empty{padding:22px;text-align:center;background:#fafbf9;border:1px dashed #dfe8dc;border-radius:9px;color:#91a096;font-size:10px;line-height:1.6}
+.driver-page-title{margin:4px 0 2px}
+.driver-page-title h2{font:800 20px Manrope,sans-serif;color:#244333;margin:6px 0}
+.driver-vehicle-card{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e5ece3;border-radius:10px;padding:14px}
+.driver-vehicle-card>span{width:38px;height:38px;border-radius:10px;background:#eff5e8;color:#638b3e;display:grid;place-items:center}
+.driver-vehicle-card>div{display:flex;flex-direction:column;gap:5px;flex:1}
+.driver-vehicle-card strong{font-size:10px;color:#2e4939}
+.driver-vehicle-card small{font-size:8px;color:#8e9a91}
+.driver-vehicle-card>svg{color:#7ca34f}
+.driver-passenger-switch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:17px;padding:15px 17px;border:1px solid #dfe9d7;border-radius:11px;background:#f5f8ef}
+.driver-passenger-switch>div{display:flex;flex-direction:column;gap:5px}
+.driver-passenger-switch strong{font-size:10px;color:#3a583e}
+.driver-passenger-switch span{font-size:9px;color:#87948b}
+.driver-passenger-switch button{display:flex;align-items:center;gap:7px;border:0;border-radius:8px;background:#183c30;color:#eff8e8;padding:10px 12px;font-size:9px;font-weight:800;white-space:nowrap}
+.driver-onboarding{max-width:620px;margin:28px auto;padding:28px;background:#fff;border:1px solid #e5ece3;border-radius:15px}
+.driver-onboarding-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:13px;background:#edf5e6;color:#638b3e;margin-bottom:18px}
+.driver-onboarding .driver-application{margin-top:20px}
+.driver-review-state{display:inline-flex;align-items:center;gap:9px;margin-top:19px;padding:10px 13px;border-radius:9px;background:#f8faf6}
+.driver-review-state small{font-size:9px;color:#89968d}
+@media(max-width:760px){.driver-workspace-layout{grid-template-columns:1fr}.driver-workspace-nav{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.driver-workspace-nav>button{padding:10px 8px;font-size:9px}.driver-nav-note{grid-column:1/-1}.driver-quick-grid{grid-template-columns:1fr}.driver-quick-grid button{min-height:90px}.driver-greeting{align-items:flex-start;flex-direction:column}}
+@media(max-width:480px){.driver-workspace-head{flex-direction:column}.driver-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.driver-metric:last-child{grid-column:1/-1}.driver-passenger-switch{align-items:flex-start;flex-direction:column}.driver-passenger-switch button{width:100%;justify-content:center}.driver-onboarding{padding:20px;margin:10px auto}}
