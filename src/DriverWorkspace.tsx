@@ -14,6 +14,7 @@ type Props={
 const money=(n:number)=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(n||0);
 export default function DriverWorkspace(p:Props){
  const [page,setPage]=useState<'home'|'code'|'vehicles'|'activity'>('home');
+ const qrSvgRef=useRef<SVGSVGElement|null>(null);
  const qrCardRef=useRef<HTMLElement|null>(null);
  const downloadQr=()=>{
   const card=qrCardRef.current;
