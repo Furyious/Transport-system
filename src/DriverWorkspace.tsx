@@ -15,7 +15,35 @@ const money=(n:number)=>new Intl.NumberFormat('en-NG',{style:'currency',currency
 export default function DriverWorkspace(p:Props){
  const [page,setPage]=useState<'home'|'code'|'vehicles'|'activity'>('home');
  const qrSvgRef=useRef<SVGSVGElement|null>(null);
- const downloadQr=()=>{const svg=qrSvgRef.current;if(!svg||!p.driverCode){p.notify('Your driver QR code is not ready yet.');return;}const copy=svg.cloneNode(true) as SVGSVGElement;copy.setAttribute('xmlns','http://www.w3.org/2000/svg');copy.setAttribute('width','1200');copy.setAttribute('height','1200');copy.setAttribute('shape-rendering','crispEdges');const source=new XMLSerializer().serializeToString(copy);const blob=new Blob([source],{type:'image/svg+xml;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='move-driver-qr-'+p.driverCode+'.svg';document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);p.notify('Print-ready QR downloaded as SVG.');};
+ const downloadQr=()=>{
+  const qr=qrSvgRef.current;
+  if(!qr||!p.driverCode){p.notify('Your driver QR code is not ready yet.');return;}
+  const esc=(value:string)=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+  const qrMarkup=qr.innerHTML;
+  const driver=esc(p.driverName||p.user.user_metadata?.full_name||'Move Driver');
+  const code=esc(p.driverCode);
+  const ticket=`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1400" viewBox="0 0 1000 1400">
+   <rect width="1000" height="1400" fill="#f3f6f4"/>
+   <rect x="45" y="45" width="910" height="1310" rx="42" fill="#ffffff"/>
+   <path d="M87 45h826a42 42 0 0 1 42 42v270H45V87a42 42 0 0 1 42-42z" fill="#102b25"/>
+   <text x="105" y="145" fill="#ffffff" font-family="Arial,sans-serif" font-size="62" font-weight="700">move.</text>
+   <text x="895" y="135" text-anchor="end" fill="#c9e5d9" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="4">DRIVER ID</text>
+   <text x="105" y="235" fill="#ffffff" font-family="Arial,sans-serif" font-size="37" font-weight="700">SCAN TO IDENTIFY DRIVER</text>
+   <text x="105" y="285" fill="#d8e9e1" font-family="Arial,sans-serif" font-size="25">One permanent QR code for your Move driver account.</text>
+   <text x="500" y="405" text-anchor="middle" fill="#102b25" font-family="Arial,sans-serif" font-size="42" font-weight="700">${driver}</text>
+   <text x="500" y="455" text-anchor="middle" fill="#60746c" font-family="Arial,sans-serif" font-size="23">Show this code to passengers before each ride</text>
+   <rect x="235" y="500" width="530" height="530" rx="26" fill="#ffffff" stroke="#dce7e1" stroke-width="4"/>
+   <svg x="275" y="540" width="450" height="450" viewBox="0 0 210 210" shape-rendering="crispEdges">${qrMarkup}</svg>
+   <text x="500" y="1095" text-anchor="middle" fill="#60746c" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="3">YOUR PERMANENT DRIVER CODE</text>
+   <text x="500" y="1165" text-anchor="middle" fill="#102b25" font-family="Arial,sans-serif" font-size="62" font-weight="700" letter-spacing="7">${code}</text>
+   <path d="M105 1210h790" stroke="#dce7e1" stroke-width="3"/>
+   <text x="500" y="1265" text-anchor="middle" fill="#102b25" font-family="Arial,sans-serif" font-size="23" font-weight="700">The QR identifies you. It does not contain a fare.</text>
+   <text x="500" y="1310" text-anchor="middle" fill="#60746c" font-family="Arial,sans-serif" font-size="20">Passengers scan to view your verified driver details and fare.</text>
+  </svg>`;
+  const blob=new Blob([ticket],{type:'image/svg+xml;charset=utf-8'});
+  const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='move-driver-qr-card-'+p.driverCode+'.svg';document.body.appendChild(link);link.click();link.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+  p.notify('Complete Move driver QR card downloaded for printing.');
+ };
  const pending=p.status!=='verified';
  const qrValue=window.location.origin+import.meta.env.BASE_URL+'?driver='+encodeURIComponent(p.driverCode);
  const nav=[{id:'home' as const,label:'Dashboard',icon:Activity},{id:'code' as const,label:'My driver QR',icon:QrCode},{id:'vehicles' as const,label:'My vehicles',icon:CarFront},{id:'activity' as const,label:'Transactions',icon:Clock3}];
