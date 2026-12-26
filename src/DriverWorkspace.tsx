@@ -14,73 +14,38 @@ type Props={
 const money=(n:number)=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(n||0);
 export default function DriverWorkspace(p:Props){
  const [page,setPage]=useState<'home'|'code'|'vehicles'|'activity'>('home');
- const qrSvgRef=useRef<SVGSVGElement|null>(null);
  const qrCardRef=useRef<HTMLElement|null>(null);
- const downloadQr=async()=>{
+ const downloadQr=()=>{
   const card=qrCardRef.current;
   if(!card||!p.driverCode){p.notify('Your driver QR card is not ready yet.');return;}
+  const printWindow=window.open('','_blank');
+  if(!printWindow){p.notify('Allow pop-ups for Move, then try printing your QR card again.');return;}
   try{
-   await document.fonts?.ready;
-   const rect=card.getBoundingClientRect();
-   const width=Math.ceil(rect.width);
-   const height=Math.ceil(rect.height);
+   const styles=Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
+    .map(link=>link.outerHTML).join('');
+   const inlineStyles=Array.from(document.querySelectorAll('style'))
+    .map(style=>style.outerHTML).join('');
    const clone=card.cloneNode(true) as HTMLElement;
-   const copyStyles=(source:Element,target:Element,pseudo?:'::before'|'::after')=>{
-    const computed=getComputedStyle(source,pseudo);
-    for(let i=0;i<computed.length;i++){
-     const key=computed[i];
-     if(key==='content')continue;
-     target instanceof HTMLElement
-      ? target.style.setProperty(key,computed.getPropertyValue(key),computed.getPropertyPriority(key))
-      : target.setAttribute('style',(target.getAttribute('style')||'')+key+':'+computed.getPropertyValue(key)+';');
-    }
-   };
-   const sourceNodes=[card,...Array.from(card.querySelectorAll('*'))];
-   const cloneNodes=[clone,...Array.from(clone.querySelectorAll('*'))];
-   sourceNodes.forEach((source,index)=>{const target=cloneNodes[index];if(target)copyStyles(source,target);});
-   clone.style.setProperty('width',width+'px');
-   clone.style.setProperty('max-width','none');
-   clone.style.setProperty('margin','0');
-   clone.style.setProperty('box-sizing','border-box');
-   (['::before','::after'] as const).forEach(pseudo=>{
-    const styles=getComputedStyle(card,pseudo);
-    if(styles.content==='none'||styles.content==='normal')return;
-    const decoration=document.createElement('span');
-    decoration.setAttribute('aria-hidden','true');
-    copyStyles(card,decoration,pseudo);
-    decoration.style.setProperty('content','');
-    if(pseudo==='::before')clone.insertBefore(decoration,clone.firstChild);
-    else clone.appendChild(decoration);
-   });
-   const XHTML='http://www.w3.org/1999/xhtml';
-   const wrapper=document.createElementNS(XHTML,'div');
-   wrapper.setAttribute('xmlns',XHTML);
-   wrapper.setAttribute('style',`width:${width}px;height:${height}px;overflow:hidden;background:#12372b;`);
-   wrapper.appendChild(clone);
-   const markup=new XMLSerializer().serializeToString(wrapper);
-   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width*3}" height="${height*3}" viewBox="0 0 ${width} ${height}"><foreignObject x="0" y="0" width="${width}" height="${height}">${markup}</foreignObject></svg>`;
-   const svgBlob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'});
-   const imageUrl=URL.createObjectURL(svgBlob);
-   const image=new Image();
-   await new Promise<void>((resolve,reject)=>{image.onload=()=>resolve();image.onerror=()=>reject(new Error('Could not render the QR card'));image.src=imageUrl;});
-   const canvas=document.createElement('canvas');
-   canvas.width=width*3;canvas.height=height*3;
-   const context=canvas.getContext('2d');
-   if(!context)throw new Error('Image export is unavailable');
-   context.scale(3,3);
-   context.drawImage(image,0,0,width,height);
-   URL.revokeObjectURL(imageUrl);
-   const png=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Could not create PNG')),'image/png'));
-   const downloadUrl=URL.createObjectURL(png);
-   const link=document.createElement('a');
-   link.href=downloadUrl;
-   link.download='move-driver-qr-card-'+p.driverCode+'.png';
-   document.body.appendChild(link);link.click();link.remove();
-   window.setTimeout(()=>URL.revokeObjectURL(downloadUrl),1500);
-   p.notify('Your website QR card was downloaded as a high-resolution PNG.');
+   clone.querySelector('.move-qr-actions')?.remove();
+   const html=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Move Driver QR - ${p.driverCode}</title>${styles}${inlineStyles}<style>
+    @page{size:A5 portrait;margin:10mm}
+    *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+    html,body{margin:0;padding:0;background:#fff!important}
+    body{display:flex;justify-content:center;align-items:flex-start;padding:0}
+    .move-qr-ticket{width:100%!important;max-width:600px!important;margin:0!important;box-sizing:border-box!important;break-inside:avoid;page-break-inside:avoid}
+    .move-qr-code svg{width:210px!important;height:210px!important;max-width:none!important}
+    @media screen{body{padding:20px;background:#eef1ec!important}.move-qr-ticket{margin:0 auto!important;box-shadow:0 8px 30px #0002!important}}
+   </style></head><body>${clone.outerHTML}<script>
+    window.addEventListener('load',()=>{const run=()=>setTimeout(()=>window.print(),500);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(run);else run();});
+   <\/script></body></html>`;
+   printWindow.document.open();
+   printWindow.document.write(html);
+   printWindow.document.close();
+   p.notify('QR card opened in print view. Choose Save as PDF to keep the full website design.');
   }catch(error){
-   console.error('Move QR card export failed:',error);
-   p.notify('Could not export the QR card. Please try again.');
+   printWindow.close();
+   console.error('Move QR print export failed:',error);
+   p.notify('Could not prepare the QR card. Please try again.');
   }
  };
  const pending=p.status!=='verified';
@@ -99,7 +64,7 @@ export default function DriverWorkspace(p:Props){
      <div className="driver-panel"><div className="driver-panel-head"><div><h3>Your driver identity</h3><p>This code stays the same. Passengers scan it to identify your account.</p></div></div><div className="driver-list-row"><div><strong>Driver code</strong><small>Reusable · not tied to a single journey</small></div><b>{p.driverCode||'Preparing code…'}</b></div><button className="text-link" onClick={()=>setPage('code')}>View QR code <ArrowRight size={15}/></button></div>
      <div className="driver-panel"><div className="driver-panel-head"><div><h3>Recent payments received</h3><p>See the passenger account and amount for each confirmed payment.</p></div><button className="text-link" onClick={()=>setPage('activity')}>View history <ArrowRight size={14}/></button></div>{p.transactions.length?p.transactions.slice(0,5).map(t=><div className="driver-list-row" key={t.id}><div><strong>{t.passenger_name||'Move passenger'}</strong><small>{new Date(t.paid_at||t.created_at).toLocaleString('en-NG')}</small></div><b>{money(Number(t.fare_amount))}</b></div>):<div className="driver-empty">No confirmed ride payments yet.</div>}</div>
     </>}
-    {page==='code'&&<><div className="driver-page-title"><span className="eyebrow">YOUR PERMANENT DRIVER ID</span><h2>My driver QR code</h2><p>Display this same QR code to passengers. It identifies you; the admin-approved category determines the fare.</p></div><section className="move-qr-ticket" ref={qrCardRef}><div className="move-qr-top"><div className="move-qr-brand"><span className="move-qr-mark">m</span><span>move<span>.</span></span></div><span className="move-qr-live"><i/> DRIVER ID</span></div><div className="move-qr-heading"><span className="eyebrow">SCAN TO IDENTIFY DRIVER</span><h2>Move ride payment<span>.</span></h2><p>This QR code does not contain a fare or expire after a ride.</p></div><div className="move-qr-code-wrap"><div className="move-qr-code"><QRCodeSVG ref={qrSvgRef} value={qrValue} size={210} level="H" includeMargin/></div><span className="move-qr-scan-label">OPEN MOVE · SCAN QR CODE</span></div><div className="move-qr-manual"><span>DRIVER CODE</span><strong>{p.driverCode||'Loading…'}</strong><small>Passengers can enter this code manually.</small></div><div className="move-qr-actions"><button className="move-qr-copy" onClick={downloadQr} disabled={!p.driverCode}><Download size={15}/> Download print-ready QR</button><button className="move-qr-copy" onClick={()=>{navigator.clipboard?.writeText(p.driverCode);p.notify('Driver code copied.')}}><Copy size={15}/> Copy driver code</button></div></section></>}
+    {page==='code'&&<><div className="driver-page-title"><span className="eyebrow">YOUR PERMANENT DRIVER ID</span><h2>My driver QR code</h2><p>Display this same QR code to passengers. It identifies you; the admin-approved category determines the fare.</p></div><section className="move-qr-ticket" ref={qrCardRef}><div className="move-qr-top"><div className="move-qr-brand"><span className="move-qr-mark">m</span><span>move<span>.</span></span></div><span className="move-qr-live"><i/> DRIVER ID</span></div><div className="move-qr-heading"><span className="eyebrow">SCAN TO IDENTIFY DRIVER</span><h2>Move ride payment<span>.</span></h2><p>This QR code does not contain a fare or expire after a ride.</p></div><div className="move-qr-code-wrap"><div className="move-qr-code"><QRCodeSVG ref={qrSvgRef} value={qrValue} size={210} level="H" includeMargin/></div><span className="move-qr-scan-label">OPEN MOVE · SCAN QR CODE</span></div><div className="move-qr-manual"><span>DRIVER CODE</span><strong>{p.driverCode||'Loading…'}</strong><small>Passengers can enter this code manually.</small></div><div className="move-qr-actions"><button className="move-qr-copy" onClick={downloadQr} disabled={!p.driverCode}><Download size={15}/> Print / Save QR card</button><button className="move-qr-copy" onClick={()=>{navigator.clipboard?.writeText(p.driverCode);p.notify('Driver code copied.')}}><Copy size={15}/> Copy driver code</button></div></section></>}
     {page==='vehicles'&&<><div className="driver-page-title"><span className="eyebrow">YOUR FLEET</span><h2>My vehicles</h2><p>Vehicles currently registered to your driver account.</p></div>{p.vehicles.length?p.vehicles.map(v=><div className="driver-vehicle-card" key={v.id}><span><CarFront size={21}/></span><div><strong>{[v.color,v.make,v.model].filter(Boolean).join(' ')||v.category}</strong><small>{v.category} · {v.registration_number||'No registration provided'}</small></div><BadgeCheck size={17}/></div>):<div className="driver-empty">No vehicles have been added to your account yet.</div>}</>}
     {page==='activity'&&<><div className="driver-page-title"><span className="eyebrow">YOUR RECORDS</span><h2>Transactions</h2><p>Payments received, including the passenger account and amount.</p></div>{p.transactions.length?p.transactions.map(t=><div className="driver-list-row" key={t.id}><div><strong>{t.passenger_name||'Move passenger'}</strong><small>{new Date(t.paid_at||t.created_at).toLocaleString('en-NG')} · {t.status}</small></div><b>{money(Number(t.fare_amount))}</b></div>):<div className="driver-empty">Your confirmed ride payments will appear here.</div>}</>}
    </section>
