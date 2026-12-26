@@ -15,34 +15,73 @@ const money=(n:number)=>new Intl.NumberFormat('en-NG',{style:'currency',currency
 export default function DriverWorkspace(p:Props){
  const [page,setPage]=useState<'home'|'code'|'vehicles'|'activity'>('home');
  const qrSvgRef=useRef<SVGSVGElement|null>(null);
- const downloadQr=()=>{
-  const qr=qrSvgRef.current;
-  if(!qr||!p.driverCode){p.notify('Your driver QR code is not ready yet.');return;}
-  const esc=(value:string)=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
-  const qrMarkup=qr.innerHTML;
-  const driver=esc(p.driverName||p.user.user_metadata?.full_name||'Move Driver');
-  const code=esc(p.driverCode);
-  const ticket=`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1400" viewBox="0 0 1000 1400">
-   <rect width="1000" height="1400" fill="#f3f6f4"/>
-   <rect x="45" y="45" width="910" height="1310" rx="42" fill="#ffffff"/>
-   <path d="M87 45h826a42 42 0 0 1 42 42v270H45V87a42 42 0 0 1 42-42z" fill="#102b25"/>
-   <text x="105" y="145" fill="#ffffff" font-family="Arial,sans-serif" font-size="62" font-weight="700">move.</text>
-   <text x="895" y="135" text-anchor="end" fill="#c9e5d9" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="4">DRIVER ID</text>
-   <text x="105" y="235" fill="#ffffff" font-family="Arial,sans-serif" font-size="37" font-weight="700">SCAN TO IDENTIFY DRIVER</text>
-   <text x="105" y="285" fill="#d8e9e1" font-family="Arial,sans-serif" font-size="25">One permanent QR code for your Move driver account.</text>
-   <text x="500" y="405" text-anchor="middle" fill="#102b25" font-family="Arial,sans-serif" font-size="42" font-weight="700">${driver}</text>
-   <text x="500" y="455" text-anchor="middle" fill="#60746c" font-family="Arial,sans-serif" font-size="23">Show this code to passengers before each ride</text>
-   <rect x="235" y="500" width="530" height="530" rx="26" fill="#ffffff" stroke="#dce7e1" stroke-width="4"/>
-   <svg x="275" y="540" width="450" height="450" viewBox="0 0 210 210" shape-rendering="crispEdges">${qrMarkup}</svg>
-   <text x="500" y="1095" text-anchor="middle" fill="#60746c" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="3">YOUR PERMANENT DRIVER CODE</text>
-   <text x="500" y="1165" text-anchor="middle" fill="#102b25" font-family="Arial,sans-serif" font-size="62" font-weight="700" letter-spacing="7">${code}</text>
-   <path d="M105 1210h790" stroke="#dce7e1" stroke-width="3"/>
-   <text x="500" y="1265" text-anchor="middle" fill="#102b25" font-family="Arial,sans-serif" font-size="23" font-weight="700">The QR identifies you. It does not contain a fare.</text>
-   <text x="500" y="1310" text-anchor="middle" fill="#60746c" font-family="Arial,sans-serif" font-size="20">Passengers scan to view your verified driver details and fare.</text>
-  </svg>`;
-  const blob=new Blob([ticket],{type:'image/svg+xml;charset=utf-8'});
-  const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='move-driver-qr-card-'+p.driverCode+'.svg';document.body.appendChild(link);link.click();link.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
-  p.notify('Complete Move driver QR card downloaded for printing.');
+ const qrCardRef=useRef<HTMLElement|null>(null);
+ const downloadQr=async()=>{
+  const card=qrCardRef.current;
+  if(!card||!p.driverCode){p.notify('Your driver QR card is not ready yet.');return;}
+  try{
+   await document.fonts?.ready;
+   const rect=card.getBoundingClientRect();
+   const width=Math.ceil(rect.width);
+   const height=Math.ceil(rect.height);
+   const clone=card.cloneNode(true) as HTMLElement;
+   const copyStyles=(source:Element,target:Element,pseudo?:'::before'|'::after')=>{
+    const computed=getComputedStyle(source,pseudo);
+    for(let i=0;i<computed.length;i++){
+     const key=computed[i];
+     if(key==='content')continue;
+     target instanceof HTMLElement
+      ? target.style.setProperty(key,computed.getPropertyValue(key),computed.getPropertyPriority(key))
+      : target.setAttribute('style',(target.getAttribute('style')||'')+key+':'+computed.getPropertyValue(key)+';');
+    }
+   };
+   const sourceNodes=[card,...Array.from(card.querySelectorAll('*'))];
+   const cloneNodes=[clone,...Array.from(clone.querySelectorAll('*'))];
+   sourceNodes.forEach((source,index)=>{const target=cloneNodes[index];if(target)copyStyles(source,target);});
+   clone.style.setProperty('width',width+'px');
+   clone.style.setProperty('max-width','none');
+   clone.style.setProperty('margin','0');
+   clone.style.setProperty('box-sizing','border-box');
+   (['::before','::after'] as const).forEach(pseudo=>{
+    const styles=getComputedStyle(card,pseudo);
+    if(styles.content==='none'||styles.content==='normal')return;
+    const decoration=document.createElement('span');
+    decoration.setAttribute('aria-hidden','true');
+    copyStyles(card,decoration,pseudo);
+    decoration.style.setProperty('content','');
+    if(pseudo==='::before')clone.insertBefore(decoration,clone.firstChild);
+    else clone.appendChild(decoration);
+   });
+   const XHTML='http://www.w3.org/1999/xhtml';
+   const wrapper=document.createElementNS(XHTML,'div');
+   wrapper.setAttribute('xmlns',XHTML);
+   wrapper.setAttribute('style',`width:${width}px;height:${height}px;overflow:hidden;background:#12372b;`);
+   wrapper.appendChild(clone);
+   const markup=new XMLSerializer().serializeToString(wrapper);
+   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width*3}" height="${height*3}" viewBox="0 0 ${width} ${height}"><foreignObject x="0" y="0" width="${width}" height="${height}">${markup}</foreignObject></svg>`;
+   const svgBlob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'});
+   const imageUrl=URL.createObjectURL(svgBlob);
+   const image=new Image();
+   await new Promise<void>((resolve,reject)=>{image.onload=()=>resolve();image.onerror=()=>reject(new Error('Could not render the QR card'));image.src=imageUrl;});
+   const canvas=document.createElement('canvas');
+   canvas.width=width*3;canvas.height=height*3;
+   const context=canvas.getContext('2d');
+   if(!context)throw new Error('Image export is unavailable');
+   context.scale(3,3);
+   context.drawImage(image,0,0,width,height);
+   URL.revokeObjectURL(imageUrl);
+   const png=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Could not create PNG')),'image/png'));
+   const downloadUrl=URL.createObjectURL(png);
+   const link=document.createElement('a');
+   link.href=downloadUrl;
+   link.download='move-driver-qr-card-'+p.driverCode+'.png';
+   document.body.appendChild(link);link.click();link.remove();
+   window.setTimeout(()=>URL.revokeObjectURL(downloadUrl),1500);
+   p.notify('Your website QR card was downloaded as a high-resolution PNG.');
+  }catch(error){
+   console.error('Move QR card export failed:',error);
+   p.notify('Could not export the QR card. Please try again.');
+  }
  };
  const pending=p.status!=='verified';
  const qrValue=window.location.origin+import.meta.env.BASE_URL+'?driver='+encodeURIComponent(p.driverCode);
@@ -60,7 +99,7 @@ export default function DriverWorkspace(p:Props){
      <div className="driver-panel"><div className="driver-panel-head"><div><h3>Your driver identity</h3><p>This code stays the same. Passengers scan it to identify your account.</p></div></div><div className="driver-list-row"><div><strong>Driver code</strong><small>Reusable · not tied to a single journey</small></div><b>{p.driverCode||'Preparing code…'}</b></div><button className="text-link" onClick={()=>setPage('code')}>View QR code <ArrowRight size={15}/></button></div>
      <div className="driver-panel"><div className="driver-panel-head"><div><h3>Recent payments received</h3><p>See the passenger account and amount for each confirmed payment.</p></div><button className="text-link" onClick={()=>setPage('activity')}>View history <ArrowRight size={14}/></button></div>{p.transactions.length?p.transactions.slice(0,5).map(t=><div className="driver-list-row" key={t.id}><div><strong>{t.passenger_name||'Move passenger'}</strong><small>{new Date(t.paid_at||t.created_at).toLocaleString('en-NG')}</small></div><b>{money(Number(t.fare_amount))}</b></div>):<div className="driver-empty">No confirmed ride payments yet.</div>}</div>
     </>}
-    {page==='code'&&<><div className="driver-page-title"><span className="eyebrow">YOUR PERMANENT DRIVER ID</span><h2>My driver QR code</h2><p>Display this same QR code to passengers. It identifies you; the admin-approved category determines the fare.</p></div><section className="move-qr-ticket"><div className="move-qr-top"><div className="move-qr-brand"><span className="move-qr-mark">m</span><span>move<span>.</span></span></div><span className="move-qr-live"><i/> DRIVER ID</span></div><div className="move-qr-heading"><span className="eyebrow">SCAN TO IDENTIFY DRIVER</span><h2>Move ride payment<span>.</span></h2><p>This QR code does not contain a fare or expire after a ride.</p></div><div className="move-qr-code-wrap"><div className="move-qr-code"><QRCodeSVG ref={qrSvgRef} value={qrValue} size={210} level="H" includeMargin/></div><span className="move-qr-scan-label">OPEN MOVE · SCAN QR CODE</span></div><div className="move-qr-manual"><span>DRIVER CODE</span><strong>{p.driverCode||'Loading…'}</strong><small>Passengers can enter this code manually.</small></div><div className="move-qr-actions"><button className="move-qr-copy" onClick={downloadQr} disabled={!p.driverCode}><Download size={15}/> Download print-ready QR</button><button className="move-qr-copy" onClick={()=>{navigator.clipboard?.writeText(p.driverCode);p.notify('Driver code copied.')}}><Copy size={15}/> Copy driver code</button></div></section></>}
+    {page==='code'&&<><div className="driver-page-title"><span className="eyebrow">YOUR PERMANENT DRIVER ID</span><h2>My driver QR code</h2><p>Display this same QR code to passengers. It identifies you; the admin-approved category determines the fare.</p></div><section className="move-qr-ticket" ref={qrCardRef}><div className="move-qr-top"><div className="move-qr-brand"><span className="move-qr-mark">m</span><span>move<span>.</span></span></div><span className="move-qr-live"><i/> DRIVER ID</span></div><div className="move-qr-heading"><span className="eyebrow">SCAN TO IDENTIFY DRIVER</span><h2>Move ride payment<span>.</span></h2><p>This QR code does not contain a fare or expire after a ride.</p></div><div className="move-qr-code-wrap"><div className="move-qr-code"><QRCodeSVG ref={qrSvgRef} value={qrValue} size={210} level="H" includeMargin/></div><span className="move-qr-scan-label">OPEN MOVE · SCAN QR CODE</span></div><div className="move-qr-manual"><span>DRIVER CODE</span><strong>{p.driverCode||'Loading…'}</strong><small>Passengers can enter this code manually.</small></div><div className="move-qr-actions"><button className="move-qr-copy" onClick={downloadQr} disabled={!p.driverCode}><Download size={15}/> Download print-ready QR</button><button className="move-qr-copy" onClick={()=>{navigator.clipboard?.writeText(p.driverCode);p.notify('Driver code copied.')}}><Copy size={15}/> Copy driver code</button></div></section></>}
     {page==='vehicles'&&<><div className="driver-page-title"><span className="eyebrow">YOUR FLEET</span><h2>My vehicles</h2><p>Vehicles currently registered to your driver account.</p></div>{p.vehicles.length?p.vehicles.map(v=><div className="driver-vehicle-card" key={v.id}><span><CarFront size={21}/></span><div><strong>{[v.color,v.make,v.model].filter(Boolean).join(' ')||v.category}</strong><small>{v.category} · {v.registration_number||'No registration provided'}</small></div><BadgeCheck size={17}/></div>):<div className="driver-empty">No vehicles have been added to your account yet.</div>}</>}
     {page==='activity'&&<><div className="driver-page-title"><span className="eyebrow">YOUR RECORDS</span><h2>Transactions</h2><p>Payments received, including the passenger account and amount.</p></div>{p.transactions.length?p.transactions.map(t=><div className="driver-list-row" key={t.id}><div><strong>{t.passenger_name||'Move passenger'}</strong><small>{new Date(t.paid_at||t.created_at).toLocaleString('en-NG')} · {t.status}</small></div><b>{money(Number(t.fare_amount))}</b></div>):<div className="driver-empty">Your confirmed ride payments will appear here.</div>}</>}
    </section>
