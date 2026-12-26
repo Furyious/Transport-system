@@ -30,7 +30,6 @@ export default function AdminDashboard(){
  const [fare,setFare]=useState('');
  const [fareRoute,setFareRoute]=useState('');
  const [commission,setCommission]=useState('2');
- const [adminEmail,setAdminEmail]=useState('');
  const [search,setSearch]=useState('');
 
  const load=useCallback(async()=>{
@@ -66,7 +65,7 @@ export default function AdminDashboard(){
   pendingSettlements:data.settlements.filter(x=>['pending','processing'].includes(x.status)).length
  }),[data]);
  const filtered=(rows:Row[])=>rows.filter(row=>JSON.stringify(row).toLowerCase().includes(search.toLowerCase()));
- const act=async(fn:()=>Promise<{error:any}>,success:string)=>{
+ const act=async(fn:()=>any,success:string)=>{
   setBusy(true);setError('');setNotice('');
   try{const result=await fn();if(result.error)throw result.error;setNotice(success);await load()}
   catch(e){setError(e instanceof Error?e.message:'Action failed.')}
