@@ -48,14 +48,3 @@
 .move-qr-copy{width:100%;margin-top:13px;padding:11px;border:1px solid #ffffff30;border-radius:9px;background:#ffffff0d;color:#eff8e9;font-size:10px;font-weight:800;position:relative;z-index:1}
 .move-qr-copy:hover{background:#ffffff18}
 @media(max-width:560px){.move-qr-ticket{padding:17px}.move-qr-heading{margin:19px 0 15px}.move-qr-code svg{width:min(190px,62vw);height:auto}.move-qr-footer{align-items:flex-start;flex-direction:column}.move-qr-route{gap:9px;padding:12px}.move-qr-fare strong{font-size:15px}}
-
-/* Clear passenger / driver workspace separation */
-.role-control{display:flex;align-items:center;gap:9px}
-.role-control>span{font-size:8px;font-weight:900;letter-spacing:1.4px;color:#87978e}
-.mode-switch{display:flex;align-items:center;gap:4px;background:#edf1ec;border:1px solid #dfe7dd;border-radius:12px;padding:4px}
-.mode-switch button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:8px 14px;border:1px solid transparent;border-radius:9px;background:transparent;color:#65766c;font-size:11px;font-weight:800;transition:background .18s ease,color .18s ease,box-shadow .18s ease}
-.mode-switch button.selected{background:#fff;color:#183b2e;border-color:#dce8d9;box-shadow:0 2px 7px #183b2e12}
-.mode-switch button.driver-selected{background:#173c30;color:#d5f58c;border-color:#173c30;box-shadow:0 2px 8px #173c3030}
-.mode-switch button svg{flex:none}
-.sidebar .workspace-label{margin-top:17px}
-@media(max-width:640px){.topbar{gap:8px;padding:0 12px}.top-actions{gap:8px}.role-control{gap:5px}.role-control>span{display:none}.mode-switch{padding:3px}.mode-switch button{min-height:34px;padding:7px 9px;font-size:10px}.notification{display:none}}
