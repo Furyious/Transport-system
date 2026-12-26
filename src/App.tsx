@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { supabase } from './lib/supabase';
 import { QRCodeSVG } from 'qrcode.react';
-import { ArrowDownLeft, ArrowUpRight, ArrowRight, Bell, BusFront, CarFront, Check, ChevronRight, CircleHelp, Clock3 , Home, LogOut, Menu, QrCode, ScanLine, ShieldCheck, Wallet, X } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, ArrowRight, Bell, BusFront, Check, ChevronRight, CircleHelp, Clock3 , Home, LogOut, Menu, QrCode, ScanLine, ShieldCheck, Wallet, X } from 'lucide-react';
 
 type Tab='home'|'pay'|'activity'|'wallet';
 type RidePreview={driver_name:string;vehicle?:{category?:string|null;make?:string|null;model?:string|null;color?:string|null;registration_number?:string|null}|null;route:string;fare_amount:number;currency:string;expires_at:string};
