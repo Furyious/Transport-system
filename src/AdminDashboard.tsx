@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
 import { supabase } from './lib/supabase';
 import { Activity, BadgeCheck, BusFront, CarFront, CircleDollarSign, Clock3, MapPin, RefreshCw, Route, ShieldAlert, Users, Wallet } from 'lucide-react';
 
@@ -78,11 +79,11 @@ export default function AdminDashboard(){
  const toggleVehicle=(row:Row)=>act(()=>supabase.from('vehicles').update({is_active:!row.is_active}).eq('id',row.id),row.is_active?'Vehicle deactivated.':'Vehicle activated.');
  const toggleRoute=(row:Row)=>act(()=>supabase.from('routes').update({is_active:!row.is_active}).eq('id',row.id),row.is_active?'Route deactivated.':'Route activated.');
  const cancelRequest=(row:Row)=>act(()=>supabase.from('payment_requests').update({status:'cancelled'}).eq('id',row.id).eq('status','open'), 'Payment request cancelled.');
- const addLocation=async(e:React.FormEvent)=>{e.preventDefault();await act(()=>supabase.from('transport_locations').insert({name:locationName.trim(),city:locationCity.trim(),location_type:'general'}), 'Location added.');setLocationName('')};
+ const addLocation=async(e:FormEvent)=>{e.preventDefault();await act(()=>supabase.from('transport_locations').insert({name:locationName.trim(),city:locationCity.trim(),location_type:'general'}), 'Location added.');setLocationName('')};
  const addRoute=async(e:React.FormEvent)=>{e.preventDefault();await act(()=>supabase.from('routes').insert({origin_location_id:origin,destination_location_id:destination,label:routeLabel.trim()}),'Route added.');setRouteLabel('')};
  const addFare=async(e:React.FormEvent)=>{e.preventDefault();await act(()=>supabase.from('route_fares').insert({route_id:fareRoute,fare_amount:Number(fare),currency:'NGN'}),'Fare added.');setFare('')};
  const saveCommission=async(e:React.FormEvent)=>{e.preventDefault();const value=Number(commission);if(!Number.isFinite(value)||value<0||value>100){setError('Commission must be between 0 and 100.');return}await act(()=>supabase.from('commission_settings').upsert({id:1,commission_rate:value/100,is_active:true,updated_at:new Date().toISOString()}),'Commission setting updated.')};
- const card=(label:string,value:string|number,icon:any,detail:string)=><div className="admin-stat" key={label}><span className="admin-stat-icon"><icon size={19}/></span><div><span>{label}</span><strong>{value}</strong><small>{detail}</small></div></div>;
+ const card=(label:string,value:string|number,icon:any,detail:string)=>{const Icon=icon;return <div className="admin-stat" key={label}><span className="admin-stat-icon"><Icon size={19}/></span><div><span>{label}</span><strong>{value}</strong><small>{detail}</small></div></div>};
  const table=(headers:string[],rows:Row[],render:(r:Row)=>any)=> <div className="admin-table-wrap"><table className="admin-table"><thead><tr>{headers.map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{filtered(rows).map((r,i)=><tr key={r.id||r.user_id||i}>{render(r)}</tr>)}</tbody></table>{!rows.length&&<div className="admin-empty">No records found yet.</div>}</div>;
  const title=sections.find(s=>s.id===section)?.label||'Overview';
  return <div className="admin-shell">
