@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowDownLeft, ArrowUpRight, ArrowRight, Bell, BusFront, CarFront, Check, ChevronRight, CircleHelp, Clock3, CreditCard, Home, LogOut, Menu, QrCode, ScanLine, ShieldCheck, Wallet, X } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, ArrowRight, Bell, BusFront, CarFront, Check, ChevronRight, CircleHelp, Clock3 , Home, LogOut, Menu, QrCode, ScanLine, ShieldCheck, Wallet, X } from 'lucide-react';
 
 type Tab='home'|'pay'|'activity'|'wallet';
 const recent=[{name:'Campus shuttle',route:'Gate · Main campus',date:'Today, 10:42 AM',amount:'₦250',status:'Completed'},{name:'Keke ride',route:'Malete market · Gate',date:'Yesterday, 6:18 PM',amount:'₦400',status:'Completed'},{name:'Campus shuttle',route:'Hostel · ICT faculty',date:'Yesterday, 8:05 AM',amount:'₦250',status:'Completed'}];
