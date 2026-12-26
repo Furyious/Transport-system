@@ -1,0 +1,17 @@
+{
+  "name": "Move — Transport payments",
+  "short_name": "Move",
+  "description": "Digital payments for everyday transport.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f7f4",
+  "theme_color": "#102b25",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
