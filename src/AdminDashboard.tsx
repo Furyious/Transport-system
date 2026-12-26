@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { supabase } from './lib/supabase';
 import { Activity, BadgeCheck, BusFront, CarFront, CircleDollarSign, Clock3, MapPin, RefreshCw, Route, ShieldAlert, Users, Wallet } from 'lucide-react';
 
-type Section = 'overview'|'drivers'|'users'|'vehicles'|'routes'|'requests'|'transactions'|'settlements'|'settings';
+type Section = 'overview'|'drivers'|'users'|'vehicles'|'routes'|'transactions'|'settlements'|'settings';
 type Row = Record<string, any>;
 const sections: {id:Section;label:string;icon:any}[] = [
   {id:'overview',label:'Overview',icon:Activity},{id:'drivers',label:'Drivers',icon:BadgeCheck},
@@ -21,7 +21,7 @@ export default function AdminDashboard(){
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
  const [notice,setNotice]=useState('');
- const [data,setData]=useState<Record<string,Row[]>>({drivers:[],users:[],vehicles:[],locations:[],routes:[],fares:[],requests:[],transactions:[],settlements:[],settings:[]});
+ const [data,setData]=useState<Record<string,Row[]>>({drivers:[],users:[],vehicles:[],locations:[],routes:[],fares:[],transactions:[],settlements:[],settings:[]});
  const [locationName,setLocationName]=useState('');
  const [locationCity,setLocationCity]=useState('Malete');
  const [origin,setOrigin]=useState('');
@@ -37,13 +37,12 @@ export default function AdminDashboard(){
   setLoading(true);setError('');
   try{
    const results=await Promise.all([
-    supabase.from('driver_profiles').select('user_id,display_name,phone,transport_category,verification_status,submitted_at,reviewed_at,review_note').order('submitted_at',{ascending:false}),
+    supabase.from('driver_profiles').select('user_id,display_name,phone,driver_code,transport_category,verification_status,submitted_at,reviewed_at,review_note').order('submitted_at',{ascending:false}),
     supabase.from('profiles').select('user_id,full_name,phone,created_at').order('created_at',{ascending:false}),
     supabase.from('vehicles').select('id,driver_id,category,make,model,color,registration_number,is_active,created_at').order('created_at',{ascending:false}),
     supabase.from('transport_locations').select('id,name,city,location_type,is_active,created_at').order('name'),
     supabase.from('routes').select('id,label,is_active,origin_location_id,destination_location_id,origin:transport_locations!routes_origin_location_id_fkey(name),destination:transport_locations!routes_destination_location_id_fkey(name)').order('created_at',{ascending:false}),
     supabase.from('route_fares').select('id,route_id,fare_amount,currency,effective_from,effective_until,is_active').order('created_at',{ascending:false}),
-    supabase.from('payment_requests').select('id,driver_id,short_code,route_label,fare_amount,currency,status,expires_at,created_at').order('created_at',{ascending:false}).limit(200),
     supabase.from('transactions').select('id,payment_request_id,passenger_id,driver_id,provider,provider_reference,fare_amount,commission_amount,processing_fee,driver_net_amount,currency,status,paid_at,created_at').order('created_at',{ascending:false}).limit(200),
     supabase.from('settlements').select('id,driver_id,provider,provider_reference,amount,currency,status,period_start,period_end,settled_at,created_at').order('created_at',{ascending:false}).limit(200),
     supabase.from('commission_settings').select('id,commission_rate,is_active,updated_at').eq('id',1).maybeSingle(),
@@ -51,15 +50,15 @@ export default function AdminDashboard(){
    ]);
    const labels=['drivers','users','vehicles','locations','routes','fares','transactions','settlements'];
    const next:Record<string,Row[]>={};
-   results.slice(0,9).forEach((r,i)=>{if(r.error)throw r.error;next[labels[i]]=(r.data||[]) as Row[]});
-   if(results[9].error)throw results[9].error;
-   if(results[10].error)throw results[10].error;
-   const categoryRows=(results[10].data||[]) as Row[];
+   results.slice(0,8).forEach((r,i)=>{if(r.error)throw r.error;next[labels[i]]=(r.data||[]) as Row[]});
+   if(results[8].error)throw results[9].error;
+   if(results[9].error)throw results[10].error;
+   const categoryRows=(results[9].data||[]) as Row[];
    const tf=categoryRows.find(x=>x.category==='tarmac'); const wf=categoryRows.find(x=>x.category==='westend');
    if(tf)setTarmacFare(String(tf.fare_amount)); if(wf)setWestendFare(String(wf.fare_amount));
-   next.settings=results[9].data?[results[9].data as Row]:[];
+   next.settings=results[8].data?[results[8].data as Row]:[];
    setData(next);
-   if(results[9].data)setCommission(String(Number((results[9].data as Row).commission_rate)*100));
+   if(results[8].data)setCommission(String(Number((results[8].data as Row).commission_rate)*100));
   }catch(e){setError(e instanceof Error?e.message:'Unable to load admin data.')}
   finally{setLoading(false)}
  },[]);
