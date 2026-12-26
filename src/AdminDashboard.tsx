@@ -51,8 +51,8 @@ export default function AdminDashboard(){
    const labels=['drivers','users','vehicles','locations','routes','fares','transactions','settlements'];
    const next:Record<string,Row[]>={};
    results.slice(0,8).forEach((r,i)=>{if(r.error)throw r.error;next[labels[i]]=(r.data||[]) as Row[]});
-   if(results[8].error)throw results[9].error;
-   if(results[9].error)throw results[10].error;
+   if(results[8].error)throw results[8].error;
+   if(results[9].error)throw results[9].error;
    const categoryRows=(results[9].data||[]) as Row[];
    const tf=categoryRows.find(x=>x.category==='tarmac'); const wf=categoryRows.find(x=>x.category==='westend');
    if(tf)setTarmacFare(String(tf.fare_amount)); if(wf)setWestendFare(String(wf.fare_amount));
