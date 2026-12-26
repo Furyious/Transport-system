@@ -3,7 +3,6 @@ import type { FormEvent } from 'react';
 import { supabase } from './lib/supabase';
 import AdminDashboard from './AdminDashboard';
 import DriverWorkspace from './DriverWorkspace';
-import { QRCodeSVG } from 'qrcode.react';
 import { ArrowDownLeft, ArrowUpRight, ArrowRight, Bell, BusFront, Check, ChevronRight, CircleHelp, Clock3 , Home, LogOut, Menu, QrCode, ScanLine, ShieldCheck, Wallet, X } from 'lucide-react';
 
 type Tab='home'|'pay'|'activity'|'wallet'|'admin';
