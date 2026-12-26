@@ -10,3 +10,41 @@
 .driver-dashboard{max-width:980px;margin:0 auto}.driver-dashboard .page-intro{margin-bottom:26px}.driver-welcome{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:20px 22px;background:#edf4e7;border:1px solid #e0ead8;border-radius:14px;margin-bottom:18px}.driver-welcome h2{font:800 18px Manrope,sans-serif;color:#1d3c2e;margin:6px 0 0}.verified-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:30px;background:#fff;color:#5c873b;font-size:10px;font-weight:800}.request-form{display:flex;flex-direction:column;gap:14px;background:#fff;border:1px solid #e8ede5;border-radius:15px;padding:22px;max-width:600px;box-shadow:0 8px 25px #183e2810}.request-form-title{display:flex;align-items:center;gap:12px;margin-bottom:3px}.request-form-title h2,.created-request h2{font:800 17px Manrope,sans-serif;color:#1b392d;margin:0 0 4px}.request-form-title p{font-size:10px;color:#89968e;margin:0}.request-form label{display:flex;flex-direction:column;gap:7px;font-size:10px;font-weight:800;color:#506359}.request-form input,.request-form select{width:100%;border:1px solid #dfe7dc;border-radius:8px;padding:12px;background:#fff;color:#254334;outline:none;font:inherit}.request-form input:focus,.request-form select:focus{border-color:#9ac75c}.request-form small{font-size:9px;color:#8a978e;line-height:1.5}.optional-label{font-weight:500;color:#9aa59d}.created-request{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;max-width:600px;margin-top:18px;padding:22px;background:#f3f8ed;border:1px solid #dce9d2;border-radius:15px}.created-request h2{margin-top:7px}.created-request-copy>p{font-size:11px;color:#6d7c71;margin:7px 0}.request-amount{display:block;font:800 22px Manrope,sans-serif;color:#203d30;margin:10px 0}.short-code{font:800 28px 'Courier New',monospace;letter-spacing:5px;color:#547e36;margin:8px 0}.created-request-copy>small{font-size:9px;color:#89968e}.request-qr{background:#fff;padding:10px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:7px}.request-qr span{font-size:8px;color:#718075}.copy-code{grid-column:1/-1;border:1px solid #d7e4cd;background:#fff;border-radius:8px;padding:10px;color:#557d37;font-size:10px;font-weight:800}.driver-recent{max-width:600px;margin-top:28px}.driver-recent .section-heading{margin-bottom:12px}.driver-request-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 2px;border-bottom:1px solid #e9eee7}.driver-request-row>div{display:flex;flex-direction:column;gap:5px}.driver-request-row strong{font-size:11px;color:#294536}.driver-request-row span{font-size:9px;color:#89968e}.empty-requests{padding:20px;border:1px dashed #dfe7dc;border-radius:10px;color:#89968e;font-size:10px;text-align:center}.driver-application h2{font:800 17px Manrope,sans-serif;color:#1b392d;margin:0}.driver-application>p{font-size:10px;line-height:1.5;color:#89968e;margin:0 0 5px}@media(max-width:560px){.created-request{grid-template-columns:1fr;justify-items:center;text-align:center}.created-request-copy{width:100%}.request-qr{width:max-content}.copy-code{width:100%}.driver-welcome{align-items:flex-start;flex-direction:column}.request-form{padding:17px}}
 
 .scanner-frame{margin-top:15px;border:1px solid #dce7d5;background:#102b25;border-radius:12px;padding:10px;overflow:hidden}.scanner-video{display:block;width:100%;max-height:320px;min-height:190px;object-fit:cover;border-radius:8px;background:#071b15}.scanner-caption{padding:10px 3px 2px;color:#dcebd7;font-size:10px;text-align:center;line-height:1.5}
+
+/* Branded passenger-facing QR payment ticket */
+.move-qr-ticket{position:relative;max-width:600px;margin:20px 0 0;padding:22px;background:#12372b;border:1px solid #285342;border-radius:19px;color:#f5faef;overflow:hidden;box-shadow:0 14px 36px #183e2818}
+.move-qr-ticket:before,.move-qr-ticket:after{content:"";position:absolute;width:210px;height:210px;border:1px solid #ffffff12;border-radius:50%;pointer-events:none}
+.move-qr-ticket:before{right:-115px;top:70px;box-shadow:0 0 0 25px #ffffff08,0 0 0 50px #ffffff05}
+.move-qr-ticket:after{left:-155px;bottom:-160px;box-shadow:0 0 0 25px #ffffff08}
+.move-qr-top,.move-qr-brand,.move-qr-live,.move-qr-footer,.move-qr-footer>span{display:flex;align-items:center}
+.move-qr-top{justify-content:space-between;gap:12px;position:relative;z-index:1}
+.move-qr-brand{gap:8px;font:800 19px Manrope,sans-serif;letter-spacing:-.8px;color:#fff}
+.move-qr-brand>span:last-child>span,.move-qr-heading h2>span{color:#c7f36b}
+.move-qr-mark{width:29px;height:29px;display:grid;place-items:center;background:#c7f36b;color:#12372b;border-radius:9px;font-size:21px}
+.move-qr-live{gap:6px;color:#d8edbd;font-size:8px;font-weight:800;letter-spacing:1px}
+.move-qr-live i{width:6px;height:6px;border-radius:50%;background:#c7f36b}
+.move-qr-heading{text-align:center;margin:22px 0 17px;position:relative;z-index:1}
+.move-qr-heading .eyebrow{color:#a9c5b2;font-size:8px}
+.move-qr-heading h2{font:800 25px Manrope,sans-serif;letter-spacing:-.8px;margin:7px 0 4px;color:#fff}
+.move-qr-heading p{font-size:10px;color:#bfd0c4;margin:0}
+.move-qr-route{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:15px;padding:13px 14px;border:1px solid #ffffff20;background:#ffffff0b;border-radius:11px;position:relative;z-index:1}
+.move-qr-route>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.move-qr-route span,.move-qr-manual>span{font-size:8px;letter-spacing:1px;font-weight:800;color:#a9c5b2}
+.move-qr-route strong{font-size:11px;color:#fff;overflow-wrap:anywhere}
+.move-qr-fare{text-align:right}
+.move-qr-fare strong{font:800 17px Manrope,sans-serif;color:#d2f68d;white-space:nowrap}
+.move-qr-code-wrap{display:flex;flex-direction:column;align-items:center;gap:9px;margin:18px auto 15px;position:relative;z-index:1}
+.move-qr-code{background:#fff;border:5px solid #fff;border-radius:13px;padding:3px;line-height:0;box-shadow:0 7px 22px #061a1238}
+.move-qr-code svg{display:block;max-width:100%;height:auto}
+.move-qr-scan-label{font-size:8px;letter-spacing:1.2px;font-weight:800;color:#d7e8d6}
+.move-qr-manual{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 10px;background:#c7f36b;border-radius:11px;color:#18372b;position:relative;z-index:1}
+.move-qr-manual>span{color:#557a2d}
+.move-qr-manual strong{font:800 26px "Courier New",monospace;letter-spacing:6px;color:#173c30}
+.move-qr-manual small{font-size:9px;color:#4e6c3d;text-align:center}
+.move-qr-footer{justify-content:space-between;gap:10px;margin:13px 1px 0;position:relative;z-index:1}
+.move-qr-footer>span{gap:6px;font-size:8px;color:#c4d7c9;line-height:1.5}
+.move-qr-footer>span svg{flex:none;color:#c7f36b}
+.move-qr-footer>strong{font-size:8px;color:#c7d7c9;white-space:nowrap}
+.move-qr-copy{width:100%;margin-top:13px;padding:11px;border:1px solid #ffffff30;border-radius:9px;background:#ffffff0d;color:#eff8e9;font-size:10px;font-weight:800;position:relative;z-index:1}
+.move-qr-copy:hover{background:#ffffff18}
+@media(max-width:560px){.move-qr-ticket{padding:17px}.move-qr-heading{margin:19px 0 15px}.move-qr-code svg{width:min(190px,62vw);height:auto}.move-qr-footer{align-items:flex-start;flex-direction:column}.move-qr-route{gap:9px;padding:12px}.move-qr-fare strong{font-size:15px}}
